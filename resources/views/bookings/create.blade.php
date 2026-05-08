@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Request Booking | Parties.jo</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
             --ink: #172026;
@@ -25,13 +26,12 @@
                 radial-gradient(circle at 8% 8%, rgba(234, 210, 168, .44), transparent 30%),
                 radial-gradient(circle at 94% 18%, rgba(47, 111, 145, .12), transparent 28%),
                 linear-gradient(135deg, #fffaf2 0%, #eef3f2 55%, #e8edef 100%);
-            padding: 28px 5% 56px;
         }
 
         a { color: inherit; text-decoration: none; }
         button, input, textarea { font: inherit; }
 
-        .page-shell { max-width: 980px; margin: 0 auto; }
+        .page-shell { max-width: 980px; margin: 0 auto; padding: 28px 5% 56px; }
 
         .top-bar {
             display: flex;
@@ -122,9 +122,47 @@
 </head>
 <body>
 <main class="page-shell">
-    <header class="top-bar">
-        <a class="brand" href="{{ url('/') }}">Parties.jo</a>
-        <a class="pill-link" href="{{ url('/services/' . $service->id) }}">Back to Service</a>
+    <!-- Navbar -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-gray-200 w-full" style="margin-bottom: 28px;">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="{{ auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : (auth()->user()->role === 'service_provider' ? route('services.my_services') : url('/'))) : url('/') }}" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-amber-600 to-amber-800 rounded-lg flex items-center justify-center shadow-lg text-white font-black text-xl">P</div>
+                <div class="flex flex-col leading-none" style="text-decoration: none;">
+                    <span class="text-xl font-black text-gray-900" style="color: #111827;">Parties</span>
+                    <span class="text-xs font-black text-amber-700 tracking-wider" style="color: #b45309;">.jo</span>
+                </div>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-4">
+                @auth
+                    @if (auth()->user()->role === 'service_provider')
+                        <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ route('services.my_services') }}">My Services</a>
+                    @elseif (auth()->user()->role === 'admin')
+                        <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ route('admin.dashboard') }}">My Dashboard</a>    
+                    @else
+                        <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ route('favorites.index') }}">My Favorites</a>`n                        <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ route('bookings.index') }}">My Bookings</a>
+                    @endif
+                    <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ url('/services') }}">Browse Services</a>
+                    <form method="POST" action="{{ route('logout') }}" class="inline" style="display: inline;">
+                        @csrf
+                        <button class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; background: none; border: none; cursor: pointer; padding: 0 10px;" type="submit">Logout</button>
+                    </form>
+                @else
+                    <a class="font-bold text-gray-700 hover:text-amber-700 transition" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ url('/services') }}">Browse Services</a>
+                    <a class="font-bold text-gray-700 hover:text-amber-700 transition px-4 py-2" style="color: #374151; font-weight: 700; text-decoration: none; padding: 0 10px;" href="{{ route('login') }}">Login</a>
+                    <a class="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2.5 rounded-full font-bold transition shadow-lg" style="background-color: #111827; color: white; padding: 10px 24px; border-radius: 9999px; text-decoration: none; font-weight: 700;" href="{{ route('register') }}">Sign Up</a>
+                @endauth
+            </nav>
+            
+            <!-- Mobile Menu Toggle -->
+            <div class="md:hidden flex items-center">
+                <button class="text-gray-900 hover:text-amber-600 focus:outline-none" style="background: none; border: none; cursor: pointer;">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
     </header>
 
     <section class="booking-card">
@@ -168,5 +206,11 @@
         </form>
     </section>
 </main>
+
+<!-- Customer Footer -->
+<div class="w-full">
+    <x-footer-customer />
+</div>
 </body>
 </html>
+

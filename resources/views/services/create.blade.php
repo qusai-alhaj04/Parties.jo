@@ -165,7 +165,7 @@
 <body>
 <main class="page-shell">
     <header class="top-bar">
-        <a class="brand" href="{{ url('/') }}">
+        <a class="brand" href="{{ route('services.my_services') }}">
             <span class="brand-mark">P</span>
             Parties.jo
         </a>
@@ -252,14 +252,26 @@
 
             <!-- Media -->
             <div class="form-section">
-                <h2 class="section-title">Service Image</h2>
+                <h2 class="section-title">Service Images</h2>
 
                 <div class="form-group">
-                    <label for="image">Upload Image *</label>
-                    <input id="image" type="file" name="image" accept="image/*" required>
-                    @error('image') <p class="error-text">{{ $message }}</p> @enderror
-                    <small style="color: var(--muted);">JPG, PNG, or WebP. Maximum 5MB.</small>
+                    <label for="images">Upload Images (up to 5) *</label>
+                    <input id="images" type="file" name="images[]" accept="image/*" multiple required>
+                    @error('images') <p class="error-text">{{ $message }}</p> @enderror
+                    @error('images.*') <p class="error-text">{{ $message }}</p> @enderror
+                    <small style="color: var(--muted);">JPG, PNG, or WebP. Max 5MB each. يمكنك اختيار أكثر من صورة دفعة واحدة.</small>
                 </div>
+
+                <!-- Preview area -->
+                <div id="preview-grid" style="display:grid; grid-template-columns: repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:12px;"></div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="logo">Service Logo (optional)</label>
+                    <input id="logo" type="file" name="logo" accept="image/*">
+                    @error('logo') <p class="error-text">{{ $message }}</p> @enderror
+                    <small style="color: var(--muted);">Upload a logo/icon for your service. JPG, PNG, or WebP. Max 2MB. It will appear on the service card and detail page.</small>
+                </div>
+                <div id="logo-preview" style="margin-top:10px;"></div>
             </div>
 
             <!-- Submit -->
@@ -268,5 +280,36 @@
         </form>
     </section>
 </main>
+
+<!-- Admin/Provider Footer (Slim) -->
+@vite('resources/css/app.css')
+<x-footer-admin />
+
+<script>
+    const imagesInput = document.getElementById('images');
+    const previewGrid = document.getElementById('preview-grid');
+
+    imagesInput.addEventListener('change', function () {
+        previewGrid.innerHTML = '';
+        const files = Array.from(this.files).slice(0, 5);
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const wrapper = document.createElement('div');
+                wrapper.style.cssText = 'position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(23,32,38,.13);';
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.cssText = 'width:100%;height:110px;object-fit:cover;display:block;';
+                wrapper.appendChild(img);
+                previewGrid.appendChild(wrapper);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        if (files.length > 5) {
+            alert('يمكنك رفع 5 صور كحد أقصى. سيتم أخذ أول 5 صور فقط.');
+        }
+    });
+</script>
 </body>
 </html>

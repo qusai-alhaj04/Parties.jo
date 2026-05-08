@@ -214,7 +214,7 @@
 <body>
 <main class="page-shell">
     <header class="top-bar">
-        <a class="brand" href="{{ url('/') }}">
+        <a class="brand" href="{{ route('services.my_services') }}">
             <span class="brand-mark">P</span>
             Parties.jo
         </a>
@@ -319,21 +319,49 @@
 
             <!-- Media -->
             <div class="form-section">
-                <h2 class="section-title">Service Image</h2>
+                <h2 class="section-title">Service Images</h2>
 
                 @if ($service->images && is_array($service->images) && count($service->images) > 0)
-                    <div class="image-preview">
-                        <img src="{{ asset('storage/' . $service->images[0]) }}" alt="{{ $service->name }}" class="preview-img">
-                        <p style="color: var(--muted); font-size: .85rem; margin-top: 8px;">Current image</p>
+                    <p style="color: var(--muted); font-size: .85rem; margin-bottom: 10px;">Current images ({{ count($service->images) }}):</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-bottom:16px;">
+                        @foreach ($service->images as $img)
+                            <div style="border-radius:10px;overflow:hidden;border:1px solid var(--line);">
+                                <img src="{{ asset('storage/' . $img) }}" alt="{{ $service->name }}" style="width:100%;height:110px;object-fit:cover;display:block;">
+                            </div>
+                        @endforeach
                     </div>
                 @endif
 
                 <div class="form-group">
-                    <label for="image">Update Image</label>
-                    <input id="image" type="file" name="image" accept="image/*">
-                    @error('image') <p class="error-text">{{ $message }}</p> @enderror
-                    <small style="color: var(--muted);">Leave empty to keep current image. JPG, PNG, or WebP. Maximum 5MB.</small>
+                    <label for="images">Upload New Images (replaces all current images)</label>
+                    <input id="images" type="file" name="images[]" accept="image/*" multiple>
+                    @error('images') <p class="error-text">{{ $message }}</p> @enderror
+                    @error('images.*') <p class="error-text">{{ $message }}</p> @enderror
+                    <small style="color: var(--muted);">اترك فارغاً للاحتفاظ بالصور الحالية. JPG, PNG, or WebP. Max 5MB each.</small>
                 </div>
+
+                <!-- Preview area -->
+                <div id="preview-grid" style="display:grid; grid-template-columns: repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:12px;"></div>
+            </div>
+
+            <!-- Logo -->
+            <div class="form-section">
+                <h2 class="section-title">Service Logo</h2>
+
+                @if ($service->logo)
+                    <p style="color: var(--muted); font-size: .85rem; margin-bottom: 10px;">Current logo:</p>
+                    <div style="margin-bottom: 16px;">
+                        <img src="{{ asset('storage/' . $service->logo) }}" alt="Logo" style="width:100px;height:100px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff;padding:6px;">
+                    </div>
+                @endif
+
+                <div class="form-group">
+                    <label for="logo">{{ $service->logo ? 'Upload New Logo (replaces current)' : 'Upload Logo (optional)' }}</label>
+                    <input id="logo" type="file" name="logo" accept="image/*">
+                    @error('logo') <p class="error-text">{{ $message }}</p> @enderror
+                    <small style="color: var(--muted);">JPG, PNG, or WebP. Max 2MB. It will appear on the service card and detail page.</small>
+                </div>
+                <div id="logo-preview" style="margin-top:10px;"></div>
             </div>
 
             <!-- Submit -->
@@ -342,5 +370,32 @@
         </form>
     </section>
 </main>
+
+<!-- Admin/Provider Footer (Slim) -->
+@vite('resources/css/app.css')
+<x-footer-admin />
+
+<script>
+    const imagesInput = document.getElementById('images');
+    const previewGrid = document.getElementById('preview-grid');
+
+    imagesInput.addEventListener('change', function () {
+        previewGrid.innerHTML = '';
+        const files = Array.from(this.files).slice(0, 5);
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const wrapper = document.createElement('div');
+                wrapper.style.cssText = 'position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(23,32,38,.13);';
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.cssText = 'width:100%;height:110px;object-fit:cover;display:block;';
+                wrapper.appendChild(img);
+                previewGrid.appendChild(wrapper);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
 </body>
 </html>

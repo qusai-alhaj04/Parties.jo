@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Services | Parties.jo</title>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    @vite('resources/css/app.css')
     <style>
         :root {
             --ink: #172026;
@@ -32,14 +33,14 @@
                 radial-gradient(circle at 8% 8%, rgba(234, 210, 168, .45), transparent 30%),
                 radial-gradient(circle at 94% 18%, rgba(47, 111, 145, .12), transparent 28%),
                 linear-gradient(135deg, #fffaf2 0%, #eef3f2 55%, #e8edef 100%);
-            padding: 28px 5% 56px;
+            padding: 0;
         }
 
         a { color: inherit; text-decoration: none; }
         button, input, select { font: inherit; }
         [x-cloak] { display: none !important; }
 
-        .page-shell { max-width: 1180px; margin: 0 auto; }
+        .page-shell { max-width: 100%; margin: 0 auto; padding: 28px 5% 56px; }
 
         .top-bar {
             display: flex;
@@ -372,18 +373,11 @@
     $rejectedCount = $services->where('status', 'rejected')->count();
 @endphp
 
-<main class="page-shell" x-data="servicesList()">
-    <header class="top-bar">
-        <a href="{{ url('/') }}" class="brand" aria-label="Parties home">
-            <span class="brand-mark">P</span>
-            <span>Parties.jo</span>
-        </a>
-        <nav class="nav-actions" aria-label="Primary navigation">
-            <a class="pill-link" href="{{ route('bookings.index') }}">Bookings</a>
-            <a class="pill-link" href="{{ route('profile.edit') }}">Profile</a>
-            <a class="pill-link btn-primary" href="{{ route('services.create') }}">+ New Service</a>
-        </nav>
-    </header>
+<div class="w-full">
+    @include('layouts.navigation')
+</div>
+
+<main class="page-shell" x-data="servicesList()" style="margin-top: 34px;">
 
     @if (session('success'))
         <div class="flash flash-success">{{ session('success') }}</div>
@@ -484,6 +478,16 @@
                             <div class="info-value">{{ $service->bookings->count() }}</div>
                         </div>
                         <div class="info-box">
+                            <div class="info-label">Rating</div>
+                            <div class="info-value">
+                                @if($service->reviews && $service->reviews->count() > 0)
+                                    <span style="color: var(--amber);">{{ number_format($service->reviews->avg('rating'), 1) }} ⭐️</span> ({{ $service->reviews->count() }})
+                                @else
+                                    New
+                                @endif
+                            </div>
+                        </div>
+                        <div class="info-box">
                             <div class="info-label">Created</div>
                             <div class="info-value">{{ optional($service->created_at)->format('M d, Y') }}</div>
                         </div>
@@ -521,5 +525,8 @@
         }
     }
 </script>
+
+<!-- Admin/Provider Footer (Slim) -->
+<x-footer-admin />
 </body>
 </html>

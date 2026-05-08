@@ -33,9 +33,30 @@ Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categ
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{id}', [ServiceController::class, 'show'])->name('services.show');
 
-// 4. قراءة التقييمات (Reviews)
-Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.show');
+// 4. قراءة التقييمات (Reviews) (تم نقلها للمسؤولين فقط)
+// Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+// Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.show');
+Route::get('/about', function () {
+    return view('AboutUs');
+})->name('about');
+
+Route::get('/contact', function () {
+    return view('contact', ['title' => 'Contact Us', 'heading' => 'Get in Touch']);
+})->name('contact');
+
+Route::post('/contact', [\App\Http\Controllers\ContactMessageController::class, 'store'])->name('contact.store');
+
+Route::get('/faq', function () {
+    return view('faq');
+})->name('faq');
+
+Route::get('/privacy', function () {
+    return view('privacy');
+})->name('privacy');
+
+Route::get('/terms', function () {
+    return view('terms');
+})->name('terms');
 
 // Route::get('/my-services', [ServiceController::class, 'myServices'])->name('services.my_services');
 
@@ -77,9 +98,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('favorites', FavoriteController::class)->only(['index', 'store', 'destroy']);
 
     // ⭐ التقييمات (إضافة، تعديل، وحذف التقييمات)
-    Route::post('/reviews', [ReviewController::class, 'store']);
-    Route::put('/reviews/{id}', [ReviewController::class, 'update']);
-    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy']);
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 
@@ -100,7 +121,15 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::patch('/admin/services/{id}/approve', [AdminDashboardController::class, 'approveService'])->name('admin.services.approve');
     Route::patch('/admin/services/{id}/reject', [AdminDashboardController::class, 'rejectService'])->name('admin.services.reject');
-                });
+    
+    // ⭐ إدارة التقييمات
+    Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.show');
+
+    // رسائل اتصل بنا
+    Route::get('/admin/messages', [\App\Http\Controllers\ContactMessageController::class, 'index'])->name('admin.messages.index');
+    Route::patch('/admin/messages/{message}/read', [\App\Http\Controllers\ContactMessageController::class, 'markAsRead'])->name('admin.messages.read');
+});
 
 
 

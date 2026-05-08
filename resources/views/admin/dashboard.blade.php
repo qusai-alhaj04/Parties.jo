@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Parties.jo</title>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    @vite('resources/css/app.css')
     <style>
         :root {
             --ink: #172026;
@@ -31,13 +32,22 @@
 
         body {
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
             color: var(--ink);
             background:
                 radial-gradient(circle at 8% 8%, rgba(234, 210, 168, .45), transparent 30%),
                 radial-gradient(circle at 94% 18%, rgba(47, 111, 145, .12), transparent 28%),
                 linear-gradient(135deg, #fffaf2 0%, #eef3f2 55%, #e8edef 100%);
+        }
+
+        .page-shell {
+            max-width: 100%;
+            margin: 0 auto;
             padding: 28px 5% 56px;
+            flex: 1;
+            width: 100%;
         }
 
         a {
@@ -53,11 +63,6 @@
 
         [x-cloak] {
             display: none !important;
-        }
-
-        .page-shell {
-            max-width: 1280px;
-            margin: 0 auto;
         }
 
         .top-bar {
@@ -385,11 +390,13 @@
 <body>
     <main class="page-shell">
         <header class="top-bar " style="margin-bottom: 18px;">
-            <a href="{{ url('/') }}" class="brand" aria-label="Parties home">
+            <a href="{{ auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : (auth()->user()->role === 'service_provider' ? route('services.my_services') : url('/'))) : url('/') }}" class="brand" aria-label="Parties home">
                 <span class="brand-mark">P</span>
                 <span>Parties.jo</span>
             </a>
             <nav class="nav-actions" aria-label="Primary navigation">
+                <a class="pill-link" href="{{ route('admin.messages.index') }}">Messages</a>
+                <a class="pill-link" href="{{ route('reviews.index') }}">Manage Reviews</a>
                 <a class="pill-link" href="{{ route('categories.index') }}">Manage Categories</a>
                 <a class="pill-link" href="{{ route('profile.edit') }}">Profile</a>
                 <form method="POST" action="{{ route('logout') }}" style="display: inline;">
@@ -531,6 +538,9 @@
 
         </section>
     </main>
+
+    <!-- Admin Footer (Slim Bar) -->
+    <x-footer-admin />
 </body>
 
 </html>

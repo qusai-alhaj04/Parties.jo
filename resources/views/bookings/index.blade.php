@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bookings | Parties.jo</title>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
             --ink: #172026;
@@ -32,14 +33,13 @@
                 radial-gradient(circle at 8% 8%, rgba(234, 210, 168, .45), transparent 30%),
                 radial-gradient(circle at 94% 18%, rgba(47, 111, 145, .12), transparent 28%),
                 linear-gradient(135deg, #fffaf2 0%, #eef3f2 55%, #e8edef 100%);
-            padding: 28px 5% 56px;
         }
 
         a { color: inherit; text-decoration: none; }
         button, input, select { font: inherit; }
         [x-cloak] { display: none !important; }
 
-        .page-shell { max-width: 1180px; margin: 0 auto; }
+        .page-shell { max-width: 100%; margin: 0 auto; padding: 28px  5px; }
 
         .top-bar {
             display: flex;
@@ -397,7 +397,7 @@
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col w-full">
 @php
     $role = auth()->user()->role ?? 'customer';
     $totalBookings = $bookings->count();
@@ -406,28 +406,54 @@
     $totalPrice = $bookings->sum('total_price');
 @endphp
 
-<main class="page-shell" x-data="bookingList()">
-    <header class="top-bar">
-        <a href="{{ url('/') }}" class="brand" aria-label="Parties home">
-            <span class="brand-mark">P</span>
-            <span>Parties.jo</span>
-        </a>
-        <nav class="nav-actions" aria-label="Primary navigation">
-            @if ($role === 'service_provider')
-             <a class="pill-link" href="{{ route('profile.edit') }}">Profile</a>
-            @else    
-            <a class="pill-link" href="{{ route('services.index') }}">Browse Services</a>
-            @endif
+    <!-- Navbar - Full Width -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-gray-200 w-full">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="{{ auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : (auth()->user()->role === 'service_provider' ? route('services.my_services') : url('/'))) : url('/') }}" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-amber-600 to-amber-800 rounded-lg flex items-center justify-center shadow-lg text-white font-black text-xl">P</div>
+                <div class="flex flex-col leading-none">
+                    <span class="text-xl font-black text-gray-900">Parties</span>
+                    <span class="text-xs font-black text-amber-700 tracking-wider">.jo</span>
+                </div>
+            </a>
             
-            @if ($role === 'admin')
-                <a class="pill-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
-            @elseif ($role === 'service_provider')
-                <a class="pill-link" href="{{ route('services.my_services') }}">My Services</a>
-            @else
-                <a class="pill-link" href="{{ url('/') }}">Home</a>
-            @endif
-        </nav>
+            <nav class="hidden md:flex items-center gap-4">
+                @auth
+                    @if (auth()->user()->role === 'service_provider')
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('services.my_services') }}">My Services</a>
+                    @elseif (auth()->user()->role === 'admin')
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('admin.dashboard') }}">Dashboard</a>
+                    @else
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('home') }}">Home</a>
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('favorites.index') }}">My Favorites</a>
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ url('/services') }}">Browse Services</a>
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('about') }}">About Us</a>                
+                        <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ url('/contact') }}">Contact Us</a>
+
+                    @endif
+                    <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('profile.edit') }}">Profile</a>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button class="font-bold text-gray-700 bg-red-100 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center text-red-600" type="submit">Logout</button>
+                    </form>
+                @else
+                    <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ url('/services') }}">Browse Services</a>
+                    <a class="font-bold text-gray-700 hover:text-amber-700 hover:bg-amber-100 border border-gray-200 px-3 py-1.5 rounded-full transition-all flex items-center" href="{{ route('login') }}">Login</a>
+                    <a class="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2.5 rounded-full font-bold transition shadow-lg" href="{{ route('register') }}">Sign Up</a>
+                @endauth
+            </nav>
+            
+            <div class="md:hidden flex items-center">
+                <button class="text-gray-900 hover:text-amber-600 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
     </header>
+
+<main class="page-shell flex-grow" x-data="bookingList()">
 
     @if (session('success'))
         <div class="flash flash-success">{{ session('success') }}</div>
@@ -436,6 +462,7 @@
     @if (session('error'))
         <div class="flash flash-error">{{ session('error') }}</div>
     @endif
+
 
     <section class="hero" aria-labelledby="page-title">
         <div class="hero-main">
@@ -643,5 +670,11 @@
         }
     }
 </script>
+
+<!-- Customer Footer -->
+<div class="w-full">
+    <x-footer-customer />
+</div>
 </body>
 </html>
+

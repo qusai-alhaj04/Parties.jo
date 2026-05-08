@@ -708,6 +708,8 @@
             }
         }
     </script>
+
+    @vite('resources/css/app.css')
 </body>
 
 </html>

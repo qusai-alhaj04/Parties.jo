@@ -32,21 +32,25 @@
                 radial-gradient(circle at 8% 8%, rgba(234, 210, 168, .45), transparent 30%),
                 radial-gradient(circle at 94% 18%, rgba(47, 111, 145, .12), transparent 28%),
                 linear-gradient(135deg, #fffaf2 0%, #eef3f2 55%, #e8edef 100%);
-            padding: 28px 5% 56px;
+            padding: 2px  0px;
         }
 
         a { color: inherit; text-decoration: none; }
         button, input, select, textarea { font: inherit; }
         [x-cloak] { display: none !important; }
 
-        .page-shell { max-width: 1180px; margin: 0 auto; }
+        .page-shell { max-width: 100%; margin: 0 auto; }
 
         .top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 18px;
-            margin-bottom: 34px;
+            margin-bottom: 30px;
+            margin-right: 0px;
+            margin-left: 0px;
+            padding-right: 15px;
+            background: white;
         }
 
         .brand {
@@ -56,6 +60,7 @@
             font-weight: 900;
             color: var(--ink);
             letter-spacing: .4px;
+            padding:8px 20px
         }
 
         .brand-text {
@@ -87,6 +92,7 @@
             box-shadow: 0 8px 16px rgba(185, 139, 46, .25);
             font-weight: 900;
             font-size: 1.1rem;
+            margin:10px;
         }
 
         .nav-actions {
@@ -94,6 +100,7 @@
             gap: 10px;
             flex-wrap: wrap;
             justify-content: flex-end;
+            
         }
 
         .pill-link,
@@ -126,6 +133,7 @@
             display: grid;
             grid-template-columns: minmax(0, 1fr) 420px;
             gap: 24px;
+            margin: 24px;
         }
 
         .profile-info {
@@ -134,7 +142,8 @@
             box-shadow: 0 24px 56px rgba(23, 32, 38, .11);
             backdrop-filter: blur(14px);
             border-radius: 24px;
-            padding: 32px;
+            padding: 24px ;
+            
         }
 
         .profile-info h2 {
@@ -249,19 +258,19 @@
         }
 
         .back-btn {
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            padding: 11px 16px;
-            background: rgba(255, 255, 255, .68);
-            color: var(--ink);
-            font-weight: 800;
-            cursor: pointer;
-            transition: .2s ease;
+           font-weight: 700;
+            color: #374151; /* text-gray-700 */
+            border: 1px solid #e5e7eb; /* border-gray-200 */
+            padding: 0.375rem 0.75rem; /* py-1.5 px-3 */
+            border-radius: 9999px; /* rounded-full */
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
         }
 
         .back-btn:hover {
-            transform: translateY(-1px);
-            border-color: rgba(185, 139, 46, .45);
+            color: #b45309; /* hover:text-amber-700 */
+  background-color: #fef3c7; /* hover:bg-amber-100 */
         }
 
         .role-badge {
@@ -292,7 +301,16 @@
 <main class="page-shell">
     <!-- Header -->
     <header class="top-bar">
-        <a href="{{ url('/') }}" class="brand" aria-label="Parties home">
+        @php
+            if (auth()->check() && auth()->user()->role === 'admin') {
+                $logoUrl = route('admin.dashboard');
+            } elseif (auth()->check() && auth()->user()->role === 'service_provider') {
+                $logoUrl = route('services.my_services');
+            } else {
+                $logoUrl = route('home');
+            }
+        @endphp
+        <a href="{{ $logoUrl }}" class="brand" aria-label="Parties home">
             <span class="brand-mark">P</span>
             <span class="brand-text">
                 <span class="brand-main">Parties</span>
@@ -305,15 +323,29 @@
                 if ($user->role === 'admin') {
                     $backUrl = route('admin.dashboard');
                     $backLabel = 'Dashboard';
+                    
+                    
                 } elseif ($user->role === 'service_provider') {
                     $backUrl = route('services.my_services');
                     $backLabel = 'My Services';
                 } else {
                     $backUrl = route('home');
                     $backLabel = 'Home';
+                    $fUrl = route('favorites.index');
+                    $bUrl = route('bookings.index');
+                    $oUrl = route('services.index');
+                    $aUrl = route('about');
+                    $cUrl = route('contact');
+                    $pUrl = route('profile.edit');
+                    echo "<a href='$fUrl' class='back-btn'>Favorites</a>";
+                    echo "<a href='$bUrl' class='back-btn'>Bookings</a>";
+                    echo "<a href='$oUrl' class='back-btn'>Orders</a>";
+                    echo "<a href='$aUrl' class='back-btn'>About Us</a>";
+                    echo "<a href='$cUrl' class='back-btn'>Contact Us</a>";
+                    
                 }
             @endphp
-            <a href="{{ $backUrl }}" class="back-btn">← {{ $backLabel }}</a>
+            <a href="{{ $backUrl }}" class="back-btn"> {{ $backLabel }}</a>
             <form method="POST" action="{{ route('logout') }}" style="display: inline;">
                 @csrf
                 <button class="pill-link" type="submit">Logout</button>
@@ -410,5 +442,9 @@
         </div>
     </div>
 </main>
+
+<!-- Customer Footer -->
+@vite('resources/css/app.css')
+<x-footer-customer />
 </body>
 </html>

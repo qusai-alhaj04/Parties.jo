@@ -23,9 +23,9 @@ class StoreServiceRequest extends FormRequest
             'location'    => 'nullable|string',
             'capacity'    => 'nullable|integer|min:1',
             'features'    => 'nullable|string',
-            'images'      => 'nullable|string',
-            
-            'images.*'    => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images'      => 'nullable|array',
+            'images.*'    => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'logo'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             
             
             // status ، لأن الكنترولر بيعطيها pending تلقائياً

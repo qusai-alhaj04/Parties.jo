@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['user_id', 'category_id', 'name', 'slug', 'description', 'price', 'location', 'capacity', 'features', 'images', 'status', 'reject_reason_admin'])]
+#[Fillable(['user_id', 'category_id', 'name', 'slug', 'description', 'price', 'location', 'capacity', 'features', 'images', 'logo', 'status', 'reject_reason_admin'])]
 
 class Service extends Model
 {

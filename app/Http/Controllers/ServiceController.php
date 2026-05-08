@@ -32,6 +32,32 @@ class ServiceController extends Controller
             });
         }
 
+        // 🌟 التعديل الإضافي: الفلترة حسب اسم التصنيف
+        if ($request->has('category') && !empty($request->category)) {
+            $category = $request->category;
+            $query->whereHas('category', function ($q) use ($category) {
+                $q->where('name', 'like', "%{$category}%");
+            });
+        }
+
+        // الفلترة حسب البحث (اسم الخدمة أو الموقع أو الوصف)
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('location', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('category', function($qCat) use ($search) {
+                      $qCat->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        // الفلترة حسب السعر الأقصى
+        if ($request->has('max_price') && !empty($request->max_price)) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
         $services = $query->paginate(15);
 
         return view('services.index', compact('services'));
@@ -96,6 +122,10 @@ class ServiceController extends Controller
                 ->all();
         } elseif ($request->hasFile('image')) {
             $data['images'] = [$request->file('image')->store('services', 'public')];
+        }
+
+        if ($request->hasFile('logo')) {
+            $data['logo'] = $request->file('logo')->store('services/logos', 'public');
         }
 
         Service::create($data);
@@ -177,6 +207,13 @@ class ServiceController extends Controller
             $data['images'] = [$request->file('image')->store('services', 'public')];
         }
 
+        if ($request->hasFile('logo')) {
+            if ($service->logo) {
+                Storage::disk('public')->delete($service->logo);
+            }
+            $data['logo'] = $request->file('logo')->store('services/logos', 'public');
+        }
+
         $service->update($data);
 
         return redirect()->back()->with('success', 'تم تعديل بيانات الخدمة بنجاح!');
@@ -203,6 +240,10 @@ class ServiceController extends Controller
 
         foreach ($service->images ?? [] as $image) {
             Storage::disk('public')->delete($image);
+        }
+
+        if ($service->logo) {
+            Storage::disk('public')->delete($service->logo);
         }
 
         $service->delete();

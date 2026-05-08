@@ -23,8 +23,9 @@ class UpdateServiceRequest extends FormRequest
             'location'    => 'sometimes|string',
             'capacity'    => 'sometimes|integer|min:1',
             'features'    => 'nullable|string',
-            'images'      => 'nullable|string',
-            'images.*'    => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images'      => 'nullable|array',
+            'images.*'    => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'logo'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'status'      => 'sometimes|in:pending,approved,rejected', 
         ];
     }
